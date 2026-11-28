@@ -38,7 +38,7 @@ const HowItWorks: React.FC = () => (
 
 export const Welcome: React.FC<WelcomeProps> = ({ account, onSetup, onSample }) => (
   <div className="min-h-[100dvh] flex flex-col max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10">
-    <header className="flex items-center justify-between py-5">
+    <header className="relative z-20 flex items-center justify-between py-5">
       <Wordmark animate />
       {account}
     </header>

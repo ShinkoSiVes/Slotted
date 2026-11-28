@@ -1,4 +1,4 @@
-import { DayState, FixedBlock, PlannedBlock, QuizAnswers } from '../../shared/types.js';
+import { DayState, FixedBlock, Habit, PlannedBlock, QuizAnswers } from '../../shared/types.js';
 import { SavedData } from './storage.js';
 import { todayKey, yesterdayKey } from './day.js';
 
@@ -123,5 +123,104 @@ export async function planDay(quiz: QuizAnswers, classesToday: FixedBlock[]): Pr
     commitmentLevel: quiz.commitmentLevel,
     plannedBy: data.plannedBy || 'gemini',
     overallStreak: 0,
+  };
+}
+
+// ---------- Adding, editing and removing habits after setup ----------
+
+const toMinutes = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+const toTime = (mins: number) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+
+// Fits one new habit into what is left of today: after now, around classes, events and other habits.
+// Returns the planned block, or null when no gap is left today.
+export async function slotOneHabit(setup: QuizAnswers, day: DayState, habit: Habit): Promise<PlannedBlock | null> {
+  const nowText = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Manila',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date());
+  const startFrom = Math.max(toMinutes(setup.wakeTime), Math.ceil((toMinutes(nowText) + 5) / 5) * 5);
+  const bedtime = toMinutes(setup.sleepTime) <= toMinutes(setup.wakeTime) ? 23 * 60 + 55 : toMinutes(setup.sleepTime);
+  if (startFrom + 5 > bedtime) return null;
+
+  const busy: FixedBlock[] = [
+    ...day.fixedBlocks,
+    ...day.plan.map((p) => ({ id: `busy-${p.habitId}`, day: 'Today', start: p.start, end: p.end, title: p.title })),
+  ];
+  const res = await fetch('/api/plan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      wakeTime: toTime(startFrom),
+      sleepTime: toTime(bedtime),
+      energyPeak: setup.energyPeak,
+      commitmentLevel: setup.commitmentLevel,
+      habits: [habit],
+      fixedBlocks: busy,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Couldn't find a time for it. Try again.");
+  const b = (data.blocks || []).find((x: any) => x.habitId === habit.id);
+  if (!b) return null;
+  return {
+    habitId: habit.id,
+    title: habit.title,
+    type: habit.type,
+    start: b.start,
+    end: b.end,
+    reason: b.reason || 'Slotted into a free gap.',
+    target: habit.target,
+    unit: habit.unit,
+    progress: 0,
+    completed: false,
+  };
+}
+
+export function addHabitToData(data: SavedData, habit: Habit, block: PlannedBlock | null): SavedData {
+  const setup = data.setup;
+  if (!setup) return data;
+  const day = data.day && block ? { ...data.day, plan: [...data.day.plan, block] } : data.day;
+  return { ...data, setup: { ...setup, habits: [...setup.habits, habit] }, day };
+}
+
+// Edits apply to the setup and to today's block; finished progress stays, against the new target.
+export function editHabitInData(data: SavedData, habit: Habit): SavedData {
+  if (!data.setup) return data;
+  const habits = data.setup.habits.map((h) => (h.id === habit.id ? { ...h, ...habit, streak: h.streak } : h));
+  const day = data.day
+    ? {
+        ...data.day,
+        plan: data.day.plan.map((p) => {
+          if (p.habitId !== habit.id) return p;
+          const typeChanged = p.type !== habit.type;
+          const progress = typeChanged ? 0 : Math.min(p.progress, habit.target);
+          return {
+            ...p,
+            title: habit.title,
+            type: habit.type,
+            target: habit.target,
+            unit: habit.unit,
+            progress,
+            completed: typeChanged ? false : p.completed && progress >= habit.target,
+          };
+        }),
+      }
+    : data.day;
+  return { ...data, setup: { ...data.setup, habits }, day };
+}
+
+export function removeHabitFromData(data: SavedData, habitId: string): SavedData {
+  if (!data.setup) return data;
+  const { [habitId]: _gone, ...habitDays } = data.habitDays;
+  return {
+    ...data,
+    setup: { ...data.setup, habits: data.setup.habits.filter((h) => h.id !== habitId) },
+    day: data.day ? { ...data.day, plan: data.day.plan.filter((p) => p.habitId !== habitId) } : data.day,
+    habitDays,
   };
 }

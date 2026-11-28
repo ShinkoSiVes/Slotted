@@ -13,6 +13,7 @@ interface TimelineProps {
   isSampleData?: boolean;
   onUpdateProgress: (habitId: string, delta: number) => void;
   onToggleComplete: (habitId: string) => void;
+  onEdit?: (habitId: string) => void;
 }
 
 type Item =
@@ -32,6 +33,7 @@ export const Timeline: React.FC<TimelineProps> = ({
   isSampleData,
   onUpdateProgress,
   onToggleComplete,
+  onEdit,
 }) => {
   // Bedtime after midnight sorts last, not first.
   const order = (i: Item) => (i.kind === 'sleep' && toMins(i.time) <= toMins(wakeTime) ? 24 * 60 + toMins(i.time) : toMins(i.time));
@@ -151,6 +153,7 @@ export const Timeline: React.FC<TimelineProps> = ({
               isSampleData={isSampleData}
               onUpdateProgress={onUpdateProgress}
               onToggleComplete={onToggleComplete}
+              onEdit={onEdit}
             />
           </li>
         );

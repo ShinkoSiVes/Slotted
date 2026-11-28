@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Flame, LoaderCircle, SlidersHorizontal } from 'lucide-react';
+import { Flame, LoaderCircle, Pencil, Plus, SlidersHorizontal } from 'lucide-react';
 import { FixedBlock, QuizAnswers } from '../../shared/types.js';
 import { LogoMark } from './Logo.js';
 import { Footer } from './Footer.js';
@@ -12,10 +12,12 @@ interface NewDayProps {
   account: React.ReactNode;
   onPlan: () => Promise<void>;
   onChangeSetup: () => void;
+  onAddHabit: () => void;
+  onEditHabit: (habitId: string) => void;
 }
 
 // A returning person on a new day: their setup is saved, so planning today is one tap.
-export const NewDay: React.FC<NewDayProps> = ({ setup, classesToday, overallStreak, account, onPlan, onChangeSetup }) => {
+export const NewDay: React.FC<NewDayProps> = ({ setup, classesToday, overallStreak, account, onPlan, onChangeSetup, onAddHabit, onEditHabit }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +36,7 @@ export const NewDay: React.FC<NewDayProps> = ({ setup, classesToday, overallStre
 
   return (
     <div className="min-h-[100dvh] max-w-[640px] mx-auto px-4 sm:px-6 flex flex-col">
-      <header className="flex items-center justify-between gap-3 pt-5 pb-4">
+      <header className="relative z-20 flex items-center justify-between gap-3 pt-5 pb-4">
         <div className="flex items-center gap-3 rise">
           <LogoMark className="w-10 h-10 shrink-0" />
           <div>
@@ -74,10 +76,27 @@ export const NewDay: React.FC<NewDayProps> = ({ setup, classesToday, overallStre
 
           <ul className="flex flex-wrap gap-2 mt-4" aria-label="Your habits">
             {setup.habits.map((h) => (
-              <li key={h.id} className="text-[14px] font-semibold bg-coral-soft text-coral-ink rounded-lg px-2.5 py-1">
-                {h.title}
+              <li key={h.id}>
+                <button
+                  type="button"
+                  onClick={() => onEditHabit(h.id)}
+                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold bg-coral-soft text-coral-ink rounded-lg px-2.5 min-h-[36px] hover:bg-coral/20 transition-colors"
+                  aria-label={`Edit ${h.title}`}
+                >
+                  {h.title}
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
               </li>
             ))}
+            <li>
+              <button
+                type="button"
+                onClick={onAddHabit}
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold bg-canvas text-ink rounded-lg px-2.5 min-h-[36px] hover:bg-block transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add a habit
+              </button>
+            </li>
           </ul>
 
           {error && (

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarArrowDown, Flame, MoreHorizontal, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import { CalendarArrowDown, Flame, MoreHorizontal, Plus, RotateCcw, Sparkles, Zap } from 'lucide-react';
 import { DayState } from '../../shared/types.js';
 import { LogoMark } from './Logo.js';
 import { Timeline } from './Timeline.js';
@@ -18,6 +18,8 @@ interface TodayProps {
   onReset: () => void;
   onUpdateProgress: (habitId: string, delta: number) => void;
   onToggleComplete: (habitId: string) => void;
+  onAddHabit?: () => void;
+  onEditHabit?: (habitId: string) => void;
 }
 
 const plannerName = (day: DayState, isSample: boolean) =>
@@ -146,6 +148,8 @@ export const Today: React.FC<TodayProps> = ({
   onReset,
   onUpdateProgress,
   onToggleComplete,
+  onAddHabit,
+  onEditHabit,
 }) => {
   const actions = (
     <>
@@ -208,7 +212,13 @@ export const Today: React.FC<TodayProps> = ({
             isSampleData={isSample}
             onUpdateProgress={onUpdateProgress}
             onToggleComplete={onToggleComplete}
+            onEdit={onEditHabit}
           />
+          {onAddHabit && (
+            <button type="button" onClick={onAddHabit} className="btn-secondary w-full mt-3">
+              <Plus className="w-4 h-4" /> Add a habit
+            </button>
+          )}
           <Footer className="mt-8 lg:hidden" />
         </main>
 

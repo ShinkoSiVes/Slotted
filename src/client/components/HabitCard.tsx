@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarPlus, Flame, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { CalendarPlus, Flame, Pause, Pencil, Play, Plus, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { PlannedBlock } from '../../shared/types.js';
 import { getGoogleCalendarUrl } from '../utils/calendar.js';
@@ -12,6 +12,7 @@ interface HabitCardProps {
   isSampleData?: boolean;
   onUpdateProgress: (habitId: string, delta: number) => void;
   onToggleComplete: (habitId: string) => void;
+  onEdit?: (habitId: string) => void;
 }
 
 const reduceMotion = () =>
@@ -40,6 +41,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({
   isSampleData,
   onUpdateProgress,
   onToggleComplete,
+  onEdit,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const isComplete = block.completed || block.progress >= block.target;
@@ -110,7 +112,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({
             {block.title}
           </h3>
           {!isComplete && <p className="text-[14px] text-ink-soft leading-snug mt-0.5">{block.reason}</p>}
-          <div className="flex items-center gap-3 mt-1.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2">
             {(streak > 0 || isSampleData) && (
               <span
                 className={`inline-flex items-center gap-1 text-[13px] font-semibold ${
@@ -126,11 +128,23 @@ export const HabitCard: React.FC<HabitCardProps> = ({
               href={getGoogleCalendarUrl(block)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[13px] font-semibold text-ink-soft underline decoration-transparent underline-offset-2 hover:decoration-current transition-[text-decoration-color]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-coral-soft text-coral-ink text-[13px] font-bold px-2.5 min-h-[32px] transition-[background-color,transform] duration-150 hover:bg-coral/20 active:scale-95"
+              aria-label={`Set ${block.title} in Google Calendar`}
             >
               <CalendarPlus className="w-3.5 h-3.5" />
-              Google Calendar
+              Set in calendar
             </a>
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(block.habitId)}
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-ink-soft underline decoration-transparent underline-offset-2 hover:decoration-current transition-[text-decoration-color]"
+                aria-label={`Edit ${block.title}`}
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                Edit
+              </button>
+            )}
           </div>
         </div>
 
