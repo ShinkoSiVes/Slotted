@@ -1,4 +1,5 @@
 import { FixedBlock, Habit, PlannedBlock, DayState } from '../../shared/types.js';
+import { todayKey } from './day.js';
 
 export const SAMPLE_FIXED_BLOCKS: FixedBlock[] = [
   {
@@ -103,8 +104,7 @@ export const SAMPLE_PLANNED_BLOCKS: PlannedBlock[] = [
 ];
 
 export function getSampleDayState(): DayState {
-  const now = new Date();
-  const dateStr = now.toISOString().split('T')[0];
+  const dateStr = todayKey();
 
   return {
     date: dateStr,

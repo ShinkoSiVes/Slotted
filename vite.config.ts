@@ -11,6 +11,7 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {
           if (req.url && /^\/app\/?(\?.*)?$/.test(req.url)) req.url = req.url.replace(/^\/app\/?/, '/app.html');
+          if (req.url && /^\/privacy\/?(\?.*)?$/.test(req.url)) req.url = '/privacy.html';
           next();
         });
       },
@@ -23,6 +24,10 @@ export default defineConfig({
       input: {
         landing: resolve(__dirname, 'index.html'),
         app: resolve(__dirname, 'app.html'),
+      },
+      output: {
+        // Firebase is large and changes rarely; keep it in its own cached file.
+        manualChunks: { firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'] },
       },
     },
   },

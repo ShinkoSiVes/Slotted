@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import { LoaderCircle, Moon, Plus, Sun, Sunrise, Sunset, Trash2 } from 'lucide-react';
-import { FixedBlock, Habit, HabitType, QuizAnswers, TimeOfDay } from '../../shared/types.js';
+import { DayState, FixedBlock, Habit, HabitType, QuizAnswers, TimeOfDay } from '../../shared/types.js';
+import { planDay } from '../utils/progress.js';
 import { Sheet } from './Sheet.js';
 
 interface QuizModalProps {
+  // Only today's classes: the plan is for today.
   fixedBlocks: FixedBlock[];
+  // Answers saved from last time, so setup never starts from scratch twice.
+  initialSetup?: QuizAnswers | null;
   // A habit typed on the landing page, added to the top of the list.
   extraHabit?: string;
   onBack: () => void;
-  onPlanComplete: (data: any, quiz: QuizAnswers) => void;
+  onPlanComplete: (day: DayState, quiz: QuizAnswers) => void;
   onClose: () => void;
 }
 
@@ -42,21 +46,22 @@ const STEPS = [
 ];
 
 
-export const QuizModal: React.FC<QuizModalProps> = ({ fixedBlocks, extraHabit, onBack, onPlanComplete, onClose: _onClose }) => {
+export const QuizModal: React.FC<QuizModalProps> = ({ fixedBlocks, initialSetup, extraHabit, onBack, onPlanComplete, onClose: _onClose }) => {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
-  const [wakeTime, setWakeTime] = useState('07:00');
-  const [sleepTime, setSleepTime] = useState('23:00');
-  const [energyPeak, setEnergyPeak] = useState<TimeOfDay>('morning');
-  const [commitmentLevel, setCommitmentLevel] = useState(4);
-  // The list starts empty; a habit typed on the landing page is the only one added for you.
-  const [habits, setHabits] = useState<Habit[]>(() =>
-    extraHabit
-      ? [
-          { id: 'h-landing', title: extraHabit, type: 'check', target: 1, unit: 'session', preferredTime: 'evening', estimatedMinutes: 20, progress: 0, completed: false, streak: 0 },
-        ]
-      : []
-  );
+  const [wakeTime, setWakeTime] = useState(initialSetup?.wakeTime || '07:00');
+  const [sleepTime, setSleepTime] = useState(initialSetup?.sleepTime || '23:00');
+  const [energyPeak, setEnergyPeak] = useState<TimeOfDay>(initialSetup?.energyPeak || 'morning');
+  const [commitmentLevel, setCommitmentLevel] = useState(initialSetup?.commitmentLevel || 4);
+  // The list starts with your saved habits, or empty. A habit typed on the landing page is added on top.
+  const [habits, setHabits] = useState<Habit[]>(() => {
+    const saved = initialSetup?.habits || [];
+    if (!extraHabit || saved.some((h) => h.title.toLowerCase() === extraHabit.toLowerCase())) return saved;
+    return [
+      { id: `h-${Date.now()}`, title: extraHabit, type: 'check', target: 1, unit: 'session', preferredTime: 'evening', estimatedMinutes: 20, progress: 0, completed: false, streak: 0 },
+      ...saved,
+    ];
+  });
   const [isPlanning, setIsPlanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -88,14 +93,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ fixedBlocks, extraHabit, o
     setErrorMsg(null);
     const quiz: QuizAnswers = { wakeTime, sleepTime, energyPeak, commitmentLevel, habits: named };
     try {
-      const res = await fetch('/api/plan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...quiz, fixedBlocks }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Couldn't plan your day. Try again.");
-      onPlanComplete(data, quiz);
+      onPlanComplete(await planDay(quiz, fixedBlocks), quiz);
     } catch (err: any) {
       console.error('Plan error:', err);
       setErrorMsg(err.message || 'Connection problem. Try again.');

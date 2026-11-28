@@ -20,8 +20,10 @@ barkada hangout at 7, tell Slotted and it moves your habits to the gaps that are
   squeezed shorter, skipped today or removed. The timeline animates so you can see what moved.
 - **Reminds you without an account.** Download today as an `.ics` file with a reminder ten minutes
   before each habit, or add single habits to Google Calendar.
-- **Keeps your data on your device.** Plans live in the browser's local storage. There is no account
-  and no database.
+- **Saves your progress.** Without an account, everything is kept in the browser. Sign in with Google
+  and it is saved to Firebase (Firestore) and synced across devices; each person can only read and write
+  their own document (`firestore.rules`). Setup, the weekly schedule and streaks carry over to each new
+  day, so planning tomorrow is one tap.
 
 If Gemini can't be reached, a built-in planner takes over, so you always get a plan.
 

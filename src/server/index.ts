@@ -12,6 +12,10 @@ const host = '0.0.0.0';
 const clientDistPath = path.resolve(__dirname, '../client');
 app.use(express.static(clientDistPath));
 
+app.get('/privacy', (_req: Request, res: Response) => {
+  res.sendFile(path.join(clientDistPath, 'privacy.html'));
+});
+
 // The app lives at /app; everything else gets the landing page.
 app.get(['/app', '/app/*'], (_req: Request, res: Response) => {
   res.sendFile(path.join(clientDistPath, 'app.html'));

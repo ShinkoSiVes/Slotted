@@ -10,6 +10,7 @@ import { todayLabel } from '../utils/time.js';
 interface TodayProps {
   day: DayState;
   isSample: boolean;
+  account: React.ReactNode;
   onSomethingCameUp: () => void;
   onNewPlan: () => void;
   onReset: () => void;
@@ -61,7 +62,7 @@ const Menu: React.FC<{ onNewPlan: () => void; onReset: () => void }> = ({ onNewP
               onNewPlan();
             }}
           >
-            <Sparkles className="w-4 h-4" /> Plan a new day
+            <Sparkles className="w-4 h-4" /> Change my setup
           </button>
           <button
             type="button"
@@ -72,7 +73,7 @@ const Menu: React.FC<{ onNewPlan: () => void; onReset: () => void }> = ({ onNewP
               onReset();
             }}
           >
-            <RotateCcw className="w-4 h-4" /> Reset today
+            <RotateCcw className="w-4 h-4" /> Clear today's plan
           </button>
         </div>
       )}
@@ -136,6 +137,7 @@ const Streaks: React.FC<{ day: DayState }> = ({ day }) => (
 export const Today: React.FC<TodayProps> = ({
   day,
   isSample,
+  account,
   onSomethingCameUp,
   onNewPlan,
   onReset,
@@ -182,6 +184,7 @@ export const Today: React.FC<TodayProps> = ({
               <span className="hidden sm:inline">streak</span>
             </span>
           )}
+          {account}
           <Menu onNewPlan={onNewPlan} onReset={onReset} />
         </div>
       </header>

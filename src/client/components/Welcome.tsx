@@ -5,6 +5,7 @@ import { Footer } from './Footer.js';
 import { todayLabel } from '../utils/time.js';
 
 interface WelcomeProps {
+  account: React.ReactNode;
   onSetup: () => void;
   onSample: () => void;
 }
@@ -83,13 +84,11 @@ const Preview: React.FC = () => (
   </div>
 );
 
-export const Welcome: React.FC<WelcomeProps> = ({ onSetup, onSample }) => (
+export const Welcome: React.FC<WelcomeProps> = ({ account, onSetup, onSample }) => (
   <div className="min-h-[100dvh] flex flex-col max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10">
     <header className="flex items-center justify-between py-5">
       <Wordmark animate />
-      <span className="hidden lg:inline-flex items-center gap-1.5 text-[14px] text-ink-soft">
-        <Lock className="w-4 h-4" /> Your schedule stays on your device.
-      </span>
+      {account}
     </header>
 
     <main className="flex-1 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,440px)] gap-8 lg:gap-12 items-center py-4 lg:py-10">
@@ -114,8 +113,8 @@ export const Welcome: React.FC<WelcomeProps> = ({ onSetup, onSample }) => (
             Try a sample day
           </button>
         </div>
-        <p className="lg:hidden flex items-center justify-center gap-1.5 text-[14px] text-ink-soft mt-4">
-          <Lock className="w-4 h-4" /> Your schedule stays on your device.
+        <p className="flex items-center justify-center sm:justify-start gap-1.5 text-[14px] text-ink-soft mt-4">
+          <Lock className="w-4 h-4" /> Works without an account. Sign in to keep your plan on every device.
         </p>
       </div>
 
