@@ -27,11 +27,11 @@ export function todayWeekday(now = new Date()): string {
 }
 
 // A weekly schedule holds every class with its weekday. A day's plan only uses today's.
-// Blocks without a weekday ("Today", or none) count every day.
+// Blocks without a weekday ("Today", "Every day", or none) count every day.
 export function classesForToday(schedule: FixedBlock[], now = new Date()): FixedBlock[] {
   const weekday = todayWeekday(now).toLowerCase();
   return schedule.filter((b) => {
     const day = (b.day || '').trim().toLowerCase();
-    return !day || day.startsWith('today') || day === weekday;
+    return !day || day.startsWith('today') || day.startsWith('every day') || day === weekday;
   });
 }

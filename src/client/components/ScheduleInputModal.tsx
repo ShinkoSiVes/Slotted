@@ -10,7 +10,10 @@ interface ScheduleInputModalProps {
   onClose: () => void;
 }
 
-const dayLabel = (day?: string) => (!day || day === 'Today' ? 'Today' : day.slice(0, 3));
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+// Classes without a weekday happen every day.
+const isDaily = (day?: string) => !day || /^(today|every day)/i.test(day);
+const dayLabel = (day?: string) => (isDaily(day) ? 'Daily' : day!.slice(0, 3));
 
 export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialBlocks, onContinue, onClose }) => {
   const [file, setFile] = useState<File | null>(null);
@@ -80,7 +83,7 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
 
   const addBlock = () => {
     const id = `fb-${Date.now()}`;
-    setBlocks([...blocks, { id, day: 'Today', start: '15:00', end: '16:00', title: 'New class' }]);
+    setBlocks([...blocks, { id, day: 'Every day', start: '15:00', end: '16:00', title: 'New class' }]);
     setEditing(id);
   };
 
@@ -178,6 +181,19 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
                         onChange={(e) => updateBlock(i, 'title', e.target.value)}
                         className="field font-semibold"
                       />
+                      <select
+                        aria-label="Day"
+                        value={isDaily(b.day) ? 'Every day' : b.day}
+                        onChange={(e) => updateBlock(i, 'day', e.target.value)}
+                        className="field font-semibold"
+                      >
+                        <option value="Every day">Every day</option>
+                        {WEEKDAYS.map((d) => (
+                          <option key={d} value={d}>
+                            {d}
+                          </option>
+                        ))}
+                      </select>
                       <div className="flex items-center gap-2">
                         <input aria-label="Start time" type="time" value={b.start} onChange={(e) => updateBlock(i, 'start', e.target.value)} className="field" />
                         <span className="text-ink-soft">to</span>
