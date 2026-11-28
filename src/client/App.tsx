@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { FixedBlock, PlannedBlock } from '../shared/types.js';
+import { DayState, FixedBlock, PlannedBlock } from '../shared/types.js';
 import { useSlotted } from './store.js';
 import { getSampleDayState } from './utils/sampleData.js';
 import { classesForToday } from './utils/day.js';
 import { addProgress, planDay, toggleDone, viewOfDay } from './utils/progress.js';
+import { emptyData, SavedData } from './utils/storage.js';
 import { Welcome } from './components/Welcome.js';
 import { Today } from './components/Today.js';
 import { NewDay } from './components/NewDay.js';
@@ -20,9 +21,17 @@ export const App: React.FC = () => {
   // The weekly schedule being edited in setup, before it is saved.
   const [stagingSchedule, setStagingSchedule] = useState<FixedBlock[]>([]);
   const [extraHabit, setExtraHabit] = useState('');
+  // The sample day is a demo: it lives only on screen and is never saved or synced.
+  const [sample, setSample] = useState<DayState | null>(null);
 
-  const day = viewOfDay(data);
-  const isSampleDay = !!day && (day.plannedBy === 'sample' || !!day.isSampleData);
+  const day = sample ?? viewOfDay(data);
+  const isSampleDay = !!sample;
+
+  // Applies a change to whichever day is on screen: the sample day in memory, or the real, saved one.
+  const changeDay = (change: (d: SavedData) => SavedData) => {
+    if (sample) setSample((prev) => (prev ? change({ ...emptyData(), day: prev }).day : prev));
+    else update(change);
+  };
 
   const openSetup = () => {
     setStagingSchedule(data.schedule);
@@ -34,7 +43,7 @@ export const App: React.FC = () => {
     const params = new URLSearchParams(window.location.search);
     const habit = (params.get('habit') || '').trim().slice(0, 60);
     if (params.get('sample') === '1') {
-      update((prev) => ({ ...prev, day: getSampleDayState() }));
+      setSample(getSampleDayState());
     } else if (habit) {
       setExtraHabit(habit);
       openSetup();
@@ -55,13 +64,17 @@ export const App: React.FC = () => {
   );
 
   const handleReset = () => {
+    if (sample) {
+      setSample(null);
+      return;
+    }
     if (window.confirm("Clear today's plan? Your setup, schedule and streaks stay saved.")) {
       update((prev) => ({ ...prev, day: null }));
     }
   };
 
   const handleApplyReplan = (newBlocks: PlannedBlock[], newEvent: FixedBlock) => {
-    update((prev) =>
+    changeDay((prev) =>
       prev.day ? { ...prev, day: { ...prev.day, fixedBlocks: [...prev.day.fixedBlocks, newEvent], plan: newBlocks } } : prev
     );
   };
@@ -84,10 +97,13 @@ export const App: React.FC = () => {
         isSample={isSampleDay}
         account={account}
         onSomethingCameUp={() => setShowSomethingCameUp(true)}
-        onNewPlan={openSetup}
+        onNewPlan={() => {
+          setSample(null);
+          openSetup();
+        }}
         onReset={handleReset}
-        onUpdateProgress={(id, delta) => update((prev) => addProgress(prev, id, delta))}
-        onToggleComplete={(id) => update((prev) => toggleDone(prev, id))}
+        onUpdateProgress={(id, delta) => changeDay((prev) => addProgress(prev, id, delta))}
+        onToggleComplete={(id) => changeDay((prev) => toggleDone(prev, id))}
       />
     );
   } else if (data.setup && data.setup.habits.length > 0) {
@@ -110,7 +126,7 @@ export const App: React.FC = () => {
       <Welcome
         account={account}
         onSetup={openSetup}
-        onSample={() => update((prev) => ({ ...prev, day: getSampleDayState() }))}
+        onSample={() => setSample(getSampleDayState())}
       />
     );
   }

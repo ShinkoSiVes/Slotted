@@ -4,6 +4,8 @@ import { todayKey, yesterdayKey } from './day.js';
 // Everything Slotted remembers for one person. Kept in the browser, and in the cloud when signed in.
 export interface SavedData {
   version: 2;
+  // Bumped when saved data must start fresh for everyone (in this browser and in accounts).
+  epoch: number;
   // The answers to the setup questions, including each habit and its streak.
   setup: QuizAnswers | null;
   // The whole week of classes, each with its weekday.
@@ -20,11 +22,18 @@ export interface SavedData {
   updatedAt: number;
 }
 
-const STORAGE_KEY = 'slotted_state_v1';
+// Saved data lives under a new key from this release, so everyone starts fresh: earlier test data,
+// demo plans and their streaks are cleared once instead of carried over.
+const STORAGE_KEY = 'slotted_data_v2';
+const OLD_KEYS = ['slotted_state_v1', 'singit_state_v1'];
+
+// Epoch 1 is the public launch: anything saved during testing, before it, starts fresh.
+export const EPOCH = 1;
 
 export function emptyData(): SavedData {
   return {
     version: 2,
+    epoch: EPOCH,
     setup: null,
     schedule: [],
     day: null,
@@ -37,7 +46,13 @@ export function emptyData(): SavedData {
 // Plans saved by the first version held only the day; keep them as today's plan.
 export function normalize(raw: any): SavedData {
   if (!raw || typeof raw !== 'object') return emptyData();
-  if (raw.version === 2) return { ...emptyData(), ...raw, streak: { ...emptyData().streak, ...raw.streak } };
+  if (raw.version === 2 && raw.epoch !== EPOCH) return emptyData();
+  if (raw.version === 2) {
+    const data: SavedData = { ...emptyData(), ...raw, streak: { ...emptyData().streak, ...raw.streak } };
+    // The sample day is a demo and is never kept.
+    if (data.day && (data.day.isSampleData || data.day.plannedBy === 'sample')) data.day = null;
+    return data;
+  }
   const day = raw as DayState;
   if (!Array.isArray(day.plan)) return emptyData();
   const data = emptyData();
@@ -57,6 +72,7 @@ export function normalize(raw: any): SavedData {
 
 export function loadLocal(): SavedData {
   try {
+    OLD_KEYS.forEach((k) => localStorage.removeItem(k));
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? normalize(JSON.parse(raw)) : emptyData();
   } catch (err) {

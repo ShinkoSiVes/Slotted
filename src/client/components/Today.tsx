@@ -21,7 +21,7 @@ interface TodayProps {
 const plannerName = (day: DayState, isSample: boolean) =>
   isSample ? 'Sample day' : day.plannedBy === 'gemini' ? 'Planned by Gemini' : 'Backup planner';
 
-const Menu: React.FC<{ onNewPlan: () => void; onReset: () => void }> = ({ onNewPlan, onReset }) => {
+const Menu: React.FC<{ onNewPlan: () => void; onReset: () => void; isSample: boolean }> = ({ onNewPlan, onReset, isSample }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -73,7 +73,7 @@ const Menu: React.FC<{ onNewPlan: () => void; onReset: () => void }> = ({ onNewP
               onReset();
             }}
           >
-            <RotateCcw className="w-4 h-4" /> Clear today's plan
+            <RotateCcw className="w-4 h-4" /> {isSample ? 'Leave the sample day' : "Clear today's plan"}
           </button>
         </div>
       )}
@@ -185,7 +185,7 @@ export const Today: React.FC<TodayProps> = ({
             </span>
           )}
           {account}
-          <Menu onNewPlan={onNewPlan} onReset={onReset} />
+          <Menu onNewPlan={onNewPlan} onReset={onReset} isSample={isSample} />
         </div>
       </header>
 
