@@ -17,6 +17,7 @@ import {
   roundTo5,
 } from './planner.js';
 import { apiRateLimiter } from './rateLimiter.js';
+import { isImage, limitInput } from './limits.js';
 import { FixedBlock, Habit, PlannedBlock, QuizAnswers } from '../shared/types.js';
 
 const app = express();
@@ -26,13 +27,14 @@ app.set('trust proxy', 1);
 
 // Middlewares
 app.use(cors());
-app.use(express.json({ limit: '5mb' }));
-app.use(express.urlencoded({ extended: true, limit: '5mb' }));
+app.use(express.json({ limit: '200kb' }));
+app.use(express.urlencoded({ extended: true, limit: '200kb' }));
 
 // Multer for schedule image uploads. 4 MB keeps uploads under the 4.5 MB request limit of serverless hosts.
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 4 * 1024 * 1024 }, // 4 MB
+  limits: { fileSize: 4 * 1024 * 1024, files: 1 }, // 4 MB, one file
+  fileFilter: (_req, file, done) => done(null, ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'].includes(file.mimetype)),
 });
 
 // Health check route
@@ -42,6 +44,8 @@ app.get('/healthz', (_req: Request, res: Response) => {
 
 // Apply rate limiting to all API routes
 app.use('/api', apiRateLimiter);
+// JSON routes are checked here; the upload route checks after its file is read.
+app.use('/api', limitInput);
 
 /**
  * Route: Extract schedule from image upload or plain text
@@ -50,6 +54,13 @@ app.post('/api/schedule/extract', upload.single('scheduleImage'), async (req: Re
   try {
     const textSchedule = req.body.text;
     const file = req.file;
+
+    if (file && !isImage(file.buffer)) {
+      return res.status(400).json({ error: 'That file is not a PNG, JPG, WebP or HEIC image.' });
+    }
+    if (typeof textSchedule === 'string' && textSchedule.length > 3000) {
+      return res.status(400).json({ error: 'Keep a typed schedule under 3000 characters.' });
+    }
 
     if (!file && (!textSchedule || typeof textSchedule !== 'string' || !textSchedule.trim())) {
       return res.status(400).json({
@@ -593,6 +604,19 @@ ${isSocialNight ? '- This is a social/drinking night event: DO NOT place focus/t
     summary: 'Replanned with the fallback planner.',
     plannedBy: 'fallback',
   });
+});
+
+// Any error that reaches here gets a plain message: never a stack trace or file path.
+app.use((err: any, _req: Request, res: Response, _next: express.NextFunction) => {
+  const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status >= 500) console.error('Unhandled API error:', err);
+  const message =
+    err?.type === 'entity.too.large' || err?.code === 'LIMIT_FILE_SIZE'
+      ? 'That request is too large.'
+      : status === 400
+      ? 'That request could not be read.'
+      : 'Something went wrong. Try again.';
+  res.status(err?.code === 'LIMIT_FILE_SIZE' ? 413 : status).json({ error: message });
 });
 
 export default app;

@@ -114,7 +114,7 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
             <>
               <ImageUp className="w-6 h-6" />
               <span className="text-[15px] font-bold">Upload schedule photo or screenshot</span>
-              <span className="text-[13px] text-ink-faint">PNG, JPG or WebP, up to 4 MB</span>
+              <span className="text-[13px] text-ink-faint">PNG, JPG, WebP or HEIC, up to 4 MB</span>
             </>
           )}
         </label>
