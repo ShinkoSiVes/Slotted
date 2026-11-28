@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="theme-color" content="#F4F5F7" />
+    <title>Slotted · Fit habits between classes</title>
+    <meta name="description" content="Slotted reads a photo of your class schedule, plans each habit into a free gap, and replans when something comes up. Free, with no account." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <!-- Hero: the sentence is the layout. The gap in it is a real habit card. -->
+    <header class="hero" id="top">
+      <nav class="nav wrap" aria-label="Main">
+        <a class="wordmark" href="/" aria-label="Slotted home">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#14213D"/><path d="M33 13H19.5a5 5 0 0 0 0 10M28.5 23a5 5 0 0 1 0 10H15" fill="none" stroke="#AEB7C7" stroke-width="6" stroke-linecap="round"/><path class="mark-slot" d="M19.5 23h9" fill="none" stroke="#FF6B4A" stroke-width="6" stroke-linecap="round"/></svg>
+          Slotted
+        </a>
+        <div class="nav-links">
+          <a class="link" href="#how">How it works</a>
+          <a class="link" href="#try">Try a replan</a>
+          <a class="link" href="#faq">Questions</a>
+        </div>
+        <a class="button button-small" href="/app" data-open-app>Open Slotted</a>
+      </nav>
+
+      <div class="hero-body wrap">
+        <h1 class="hero-line" aria-label="Fit habits between classes.">
+          <span class="hero-words" aria-hidden="true">Fit habits</span>
+          <span class="slot" aria-hidden="true">
+            <span class="slot-frame" data-ui>
+              <span class="slot-card is-on">
+                <span class="slot-time">11:00 – 11:20 AM</span>
+                <span class="slot-title">3 chess puzzles</span>
+              </span>
+              <span class="slot-card">
+                <span class="slot-time">4:00 – 5:00 PM</span>
+                <span class="slot-title">Coding practice</span>
+              </span>
+              <span class="slot-card">
+                <span class="slot-time">5:00 – 5:15 PM</span>
+                <span class="slot-title">Duolingo lesson</span>
+              </span>
+            </span>
+          </span>
+          <span class="hero-words" aria-hidden="true">between classes.</span>
+        </h1>
+      </div>
+
+      <div class="hero-foot wrap">
+        <p class="hero-copy" data-rise style="--i:2">
+          Slotted reads a photo of your class schedule, plans each habit into a free gap, and replans
+          when something comes up. Free, with no account.
+        </p>
+        <div class="hero-actions" data-rise style="--i:3">
+          <a class="button" href="/app" data-open-app>Plan my day</a>
+          <a class="link link-strong" href="/app?sample=1">Try a sample day</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- The live thing: type what came up and watch the evening replan. -->
+      <section class="try wrap" id="try" aria-labelledby="try-title">
+        <h2 class="sr-only" id="try-title">Try a replan</h2>
+        <label class="sr-only" for="came-up">What came up today?</label>
+        <div class="try-line" data-ui data-reveal>
+          <input id="came-up" class="try-input" value="barkada hangout 7–10pm" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="try-answer" data-ui data-reveal style="--i:1" aria-live="polite">
+          <ol class="day" id="day"></ol>
+          <p class="try-note" id="try-note"></p>
+        </div>
+
+        <div class="try-examples" data-reveal style="--i:2">
+          <span class="try-examples-label">Or try</span>
+          <button type="button" class="example" data-example="surprise quiz, review 6–9pm">surprise quiz, review 6–9pm</button>
+          <button type="button" class="example" data-example="org meeting 4–6pm">org meeting 4–6pm</button>
+          <button type="button" class="example" data-example="family dinner 8–10pm">family dinner 8–10pm</button>
+        </div>
+      </section>
+
+      <!-- How it works: the app's own progress bar, enlarged. Widths follow how long each part takes. -->
+      <section class="how wrap" id="how" aria-labelledby="how-title">
+        <h2 class="section-title" id="how-title" data-reveal>Set up in a minute.</h2>
+        <div class="bar" data-ui>
+          <div class="stage stage-snap" data-reveal style="--i:0">
+            <span class="stage-time">Ten seconds</span>
+          </div>
+          <div class="stage stage-ask" data-reveal style="--i:1">
+            <span class="stage-time">Half a minute</span>
+          </div>
+          <div class="stage stage-day" data-reveal style="--i:2">
+            <span class="stage-time">The rest of today</span>
+          </div>
+        </div>
+        <div class="stage-notes">
+          <p class="stage-note stage-snap-note" data-reveal style="--i:0">First, snap your class schedule. Gemini turns it into a table you can fix.</p>
+          <p class="stage-note stage-ask-note" data-reveal style="--i:1">Then answer five questions: wake and sleep, habits, energy, and how firm to be.</p>
+          <p class="stage-note stage-day-note" data-reveal style="--i:2">After that, follow your day: tap +1, run a 25-minute timer, tick things off.</p>
+        </div>
+        <div class="phone-stages" data-ui>
+          <div class="stage stage-snap" data-reveal>
+            <span class="stage-time">Ten seconds</span>
+            <p>First, snap your class schedule. Gemini turns it into a table you can fix.</p>
+          </div>
+          <div class="stage stage-ask" data-reveal>
+            <span class="stage-time">Half a minute</span>
+            <p>Then answer five questions: wake and sleep, habits, energy, and how firm to be.</p>
+          </div>
+          <div class="stage stage-day" data-reveal>
+            <span class="stage-time">The rest of today</span>
+            <p>After that, follow your day: tap +1, run a 25-minute timer, tick things off.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features as one statement, with the places it happens set into the words. -->
+      <section class="features wrap" aria-labelledby="features-title">
+        <h2 class="sr-only" id="features-title">What it tracks</h2>
+        <p class="statement" data-reveal>
+          Count puzzles on the jeepney<span class="word-pic"><img src="/landing/jeepney.jpg" alt="" width="1400" height="933" loading="lazy" /></span>,
+          code by the lagoon<span class="word-pic"><img src="/landing/lagoon.jpg" alt="" width="1400" height="1050" loading="lazy" /></span>,
+          finish Duolingo before class<span class="word-pic"><img src="/landing/abelardo-hall.jpg" alt="" width="1400" height="1050" loading="lazy" /></span>.
+        </p>
+      </section>
+
+      <!-- The same three places, opened up. -->
+      <section class="places" aria-label="Where the gaps are">
+        <figure class="place" data-reveal>
+          <div class="place-pic shutter"><img src="/landing/jeepney.jpg" alt="A jeepney parked beside a covered walkway in Manila" width="1400" height="933" loading="lazy" /></div>
+          <figcaption>The ride between campus and home.</figcaption>
+        </figure>
+        <figure class="place place-tall" data-reveal style="--i:1">
+          <div class="place-pic shutter"><img src="/landing/lagoon.jpg" alt="Acacia trees over the lagoon at UP Diliman" width="1400" height="1050" loading="lazy" /></div>
+          <figcaption>An hour by the lagoon after the morning lecture.</figcaption>
+        </figure>
+        <figure class="place" data-reveal style="--i:2">
+          <div class="place-pic shutter"><img src="/landing/abelardo-hall.jpg" alt="Abelardo Hall, a classroom building at UP Diliman" width="1400" height="1050" loading="lazy" /></div>
+          <figcaption>Twenty minutes before the 1 PM class.</figcaption>
+        </figure>
+      </section>
+
+      <!-- Questions, all open. -->
+      <div class="faq-field">
+      <section class="faq wrap" id="faq" aria-labelledby="faq-title">
+        <div class="qa">
+          <h2 class="q q-head" id="faq-title" data-reveal>Questions</h2>
+          <div></div>
+        </div>
+        <div class="qa" data-reveal>
+          <h3 class="q">Is it free?</h3>
+          <p class="a">Yes. There is no account, no subscription and no ads.</p>
+        </div>
+        <div class="qa" data-reveal>
+          <h3 class="q">Where does my schedule go?</h3>
+          <p class="a">Your plan stays in your browser on this device. A schedule photo is sent once to be read, and only the classes found in it are kept.</p>
+        </div>
+        <div class="qa" data-reveal>
+          <h3 class="q">Which schedules can it read?</h3>
+          <p class="a">A screenshot of your school portal, a photo of your registration form, or classes typed as plain text, like "MWF 9:30–10:45 Bio 204". You can fix anything it gets wrong.</p>
+        </div>
+        <div class="qa" data-reveal>
+          <h3 class="q">What if something comes up?</h3>
+          <p class="a">Tap "Something came up?" and type it. Slotted moves what it can, and lets you squeeze, skip or remove the habits that no longer fit.</p>
+        </div>
+        <div class="qa" data-reveal>
+          <h3 class="q">Will it remind me?</h3>
+          <p class="a">Add your day to Google Calendar or any calendar app. Each habit comes with a reminder ten minutes before it starts.</p>
+        </div>
+        <div class="qa" data-reveal>
+          <h3 class="q">What does Gemini do?</h3>
+          <p class="a">Gemini reads your schedule and plans your habits around it. If it can't be reached, a built-in planner takes over, so you always get a plan.</p>
+        </div>
+      </section>
+      </div>
+
+      <!-- The closing sentence has a blank, and the blank is the form. -->
+      <div class="cta-field">
+      <section class="cta wrap" aria-labelledby="cta-title">
+        <form class="cta-form" action="/app" method="get" data-reveal>
+          <h2 class="cta-line" id="cta-title">
+            Fit
+            <label class="sr-only" for="habit">A habit to add</label>
+            <input class="cta-input" id="habit" name="habit" placeholder="guitar" maxlength="60" autocomplete="off" />
+            into <button class="cta-button" type="submit">today.</button>
+          </h2>
+        </form>
+        <p class="cta-note" data-reveal style="--i:1">Opens Slotted with this habit already on your list. Nothing is sent anywhere.</p>
+      </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-top">
+        <div class="footer-notes">
+          <p>Slotted is a habit planner for college students.</p>
+          <p>Free, with no account. Your plan stays on your device.</p>
+        </div>
+        <a class="link footer-top-link" href="#top">Back to top</a>
+      </div>
+      <div class="wrap footer-main">
+        <a class="footer-cta" href="/app" data-open-app>Plan my day</a>
+        <div class="footer-meta">
+          <p>
+            <a class="link" href="https://github.com/ShinkoSiVes/Slotted">Source on GitHub</a> ·
+            Made by <a class="link" href="https://agsunod.web.app">Aldrhey Agsunod</a>
+          </p>
+          <p class="credits">
+            Pictures:
+            <a class="link" href="https://commons.wikimedia.org/w/index.php?curid=114477545">“Manila, Jeepney, Philippines”</a> by Vyacheslav Argenberg, <a class="link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>;
+            <a class="link" href="https://commons.wikimedia.org/w/index.php?curid=196481406">“UP Lagoon, University of the Philippines Diliman”</a> by A.C.T. Alejandre, <a class="link" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>;
+            <a class="link" href="https://commons.wikimedia.org/w/index.php?curid=25412978">“UPDilimanjf2622 09”</a> by Ramon FVelasquez, <a class="link" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; all via Wikimedia Commons, resized.
+          </p>
+          <p>Quezon City, 2026</p>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/landing/main.ts"></script>
+  </body>
+</html>

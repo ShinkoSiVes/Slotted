@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.*
+.git
+*.key
+*.pem
+service-account*.json

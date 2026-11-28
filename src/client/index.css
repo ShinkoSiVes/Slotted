@@ -1,0 +1,349 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Motion tokens (bard motion.md) ---------- */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --t-press: 140ms;
+  --t-hover: 180ms;
+  --t-ui: 240ms;
+  --t-reveal: 800ms;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: #f4f5f7;
+    color: #14213d;
+    font-family: Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: 'tnum' 0;
+  }
+  :focus-visible {
+    outline: 3px solid #ff6b4a;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #ffd7cc;
+    color: #14213d;
+  }
+}
+
+@layer components {
+  /* Buttons: one fill, give on press. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-card font-bold min-h-[48px] px-5 text-[15px] select-none;
+    transition:
+      transform var(--t-press) var(--ease-out),
+      background-color var(--t-hover) ease,
+      color var(--t-hover) ease;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-coral text-ink;
+  }
+  .btn-secondary {
+    @apply btn bg-surface text-ink;
+  }
+  .btn-quiet {
+    @apply btn bg-block text-ink;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      @apply bg-coral-strong;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      @apply bg-block;
+    }
+    .btn-quiet:hover:not(:disabled) {
+      @apply bg-block-strong;
+    }
+  }
+
+  /* Choice chips: segmented options in the questions and the replan review. */
+  .choice {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl min-h-[44px] px-3 text-sm font-semibold bg-canvas text-ink-soft;
+    transition:
+      background-color var(--t-hover) ease,
+      color var(--t-hover) ease,
+      transform var(--t-press) var(--ease-out);
+  }
+  .choice:active {
+    transform: scale(0.97);
+  }
+  .choice[aria-pressed='true'] {
+    @apply bg-coral text-ink;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .choice[aria-pressed='false']:hover {
+      @apply bg-block text-ink;
+    }
+  }
+
+  .field {
+    @apply w-full rounded-xl bg-canvas px-3.5 min-h-[48px] text-[15px] text-ink placeholder:text-ink-faint;
+    border: 1.5px solid transparent;
+    transition: border-color var(--t-hover) ease, background-color var(--t-hover) ease;
+  }
+  .field:focus {
+    outline: none;
+    border-color: #14213d;
+    background: #fff;
+  }
+
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-xl w-11 h-11 bg-surface text-ink;
+    transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
+  }
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+      @apply bg-block;
+    }
+  }
+}
+
+/* ---------- Choreography ---------- */
+
+/* Parts of a screen arrive in reading order. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 700ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 60ms);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Welcome headline: each line rises from behind its baseline. */
+.lines .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.lines [data-line] {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lines [data-line] {
+    transform: translateY(105%);
+    animation: line-up 900ms var(--ease-out) forwards;
+    animation-delay: calc(var(--i) * 110ms + 120ms);
+  }
+}
+@keyframes line-up {
+  to {
+    transform: none;
+  }
+}
+
+/* The signature: a coral habit slides into the gap between two classes. */
+@media (prefers-reduced-motion: no-preference) {
+  .slot-in {
+    animation: slot-in 640ms var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  .block-in {
+    animation: block-in 520ms var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  .gap-in {
+    animation: gap-in 420ms ease both;
+    animation-delay: var(--delay, 0ms);
+  }
+  .logo-slot {
+    transform-box: fill-box;
+    animation: logo-slot 760ms var(--ease-out) both;
+    animation-delay: 260ms;
+  }
+}
+@keyframes slot-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes block-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gap-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes logo-slot {
+  from {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Screens open from the side they lead to; dialogs settle from 0.98. */
+@media (prefers-reduced-motion: no-preference) {
+  .screen-in {
+    animation: screen-in 340ms var(--ease-out) both;
+  }
+  .screen-back {
+    animation: screen-back 340ms var(--ease-out) both;
+  }
+  .backdrop-in {
+    animation: gap-in 240ms ease both;
+  }
+  .menu-in {
+    transform-origin: top right;
+    animation: menu-in 200ms var(--ease-out) both;
+  }
+  @media (min-width: 768px) {
+    .screen-in,
+    .screen-back {
+      animation-name: dialog-in;
+    }
+  }
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes screen-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A number that changes ticks up into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .tick {
+    display: inline-block;
+    animation: tick 300ms var(--ease-out) both;
+  }
+}
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Done: the check draws itself, the card settles once. */
+.check-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .check-draw path {
+    animation: draw 360ms var(--ease-out) both;
+  }
+  .settle {
+    animation: settle 420ms var(--ease-out);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes settle {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.985);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Bars fill by scale, never by width. */
+.fill-bar {
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out);
+}
+.fill-bar.linear {
+  transition: transform 1000ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill-bar {
+    transition: none;
+  }
+}
