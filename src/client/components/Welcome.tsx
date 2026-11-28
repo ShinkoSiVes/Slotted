@@ -1,8 +1,7 @@
 import React from 'react';
-import { Check, Lock, Play } from 'lucide-react';
+import { CalendarDays, ListChecks, Lock, Sparkles } from 'lucide-react';
 import { Wordmark } from './Logo.js';
 import { Footer } from './Footer.js';
-import { todayLabel } from '../utils/time.js';
 
 interface WelcomeProps {
   account: React.ReactNode;
@@ -10,78 +9,31 @@ interface WelcomeProps {
   onSample: () => void;
 }
 
-// A real fragment of the Today screen, played once: the classes land, a free gap shows,
-// and the habit slides into it.
-const Preview: React.FC = () => (
-  <div data-ui className="bg-surface rounded-[20px] p-4 lg:p-5 w-full" aria-label="Preview of a planned day">
-    <div className="flex items-center justify-between mb-3">
-      <span className="text-[15px] font-bold">Today preview</span>
-      <span className="text-[14px] text-ink-faint">{todayLabel()}</span>
-    </div>
-    <div className="flex flex-col gap-2.5">
-      <div className="hidden lg:flex items-center gap-3 rounded-card bg-canvas px-3.5 py-3 block-in" style={{ ['--delay' as string]: '200ms' }}>
-        <span className="w-8 h-8 rounded-lg bg-done-soft text-done flex items-center justify-center shrink-0">
-          <Check className="w-4 h-4" strokeWidth={3} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[14px] text-ink-soft">8:15 – 8:35 AM</div>
-          <div className="text-[15px] font-semibold text-ink-soft line-through">Morning mobility</div>
-        </div>
-        <span className="text-[14px] font-semibold text-done">7-day streak</span>
-      </div>
+// How Slotted works, in three steps. No example data here: that appears only after "Try a sample day".
+const STEPS = [
+  { Icon: CalendarDays, title: 'Add your classes', text: 'Snap your class schedule or type it in. Fix anything it reads wrong.' },
+  { Icon: ListChecks, title: 'List your habits', text: 'Five quick questions: your habits, your hours, your energy, how firm to be.' },
+  { Icon: Sparkles, title: 'Get today planned', text: 'Each habit is slotted into a free gap, and moves when something comes up.' },
+];
 
-      <div className="rounded-card bg-block px-3.5 py-3 flex items-center justify-between block-in" style={{ ['--delay' as string]: '300ms' }}>
-        <div>
-          <div className="text-[14px] text-ink-soft">9:30 – 10:45 AM</div>
-          <div className="text-[15px] font-semibold">BIO 204 · Cell Biology</div>
-        </div>
-        <span className="text-[14px] text-ink-soft">Class</span>
-      </div>
-
-      <div className="relative">
-        <div
-          className="absolute inset-0 rounded-card bg-canvas flex items-center justify-center text-[14px] font-semibold text-ink-soft gap-in"
-          style={{ ['--delay' as string]: '650ms' }}
-          aria-hidden="true"
-        >
-          20 min free
-        </div>
-        <div
-          className="relative rounded-card bg-surface ring-2 ring-coral px-3.5 py-3 flex items-center gap-3 slot-in"
-          style={{ ['--delay' as string]: '1150ms' }}
-        >
-          <span className="w-2.5 h-2.5 rounded-full bg-coral shrink-0" />
-          <div className="flex-1 min-w-0">
-            <div className="text-[14px] text-coral-ink font-semibold">11:00 – 11:20 AM</div>
-            <div className="text-[15px] font-semibold">3 chess puzzles</div>
-          </div>
-          <span className="text-[14px] font-bold text-coral-ink bg-coral-soft rounded-lg px-2 py-1">Slotted</span>
-        </div>
-      </div>
-
-      <div className="rounded-card bg-block px-3.5 py-3 flex items-center justify-between block-in" style={{ ['--delay' as string]: '420ms' }}>
-        <div>
-          <div className="text-[14px] text-ink-soft">12:00 – 1:15 PM</div>
-          <div className="text-[15px] font-semibold">MATH 240 · Linear Algebra</div>
-        </div>
-        <span className="text-[14px] text-ink-soft">Class</span>
-      </div>
-
-      <div
-        className="hidden lg:flex relative rounded-card bg-surface ring-2 ring-coral/40 px-3.5 py-3 items-center gap-3 slot-in"
-        style={{ ['--delay' as string]: '1400ms' }}
+const HowItWorks: React.FC = () => (
+  <ol className="bg-surface rounded-[20px] p-4 lg:p-5 w-full flex flex-col gap-2.5" aria-label="How it works">
+    {STEPS.map(({ Icon, title, text }, i) => (
+      <li
+        key={title}
+        className={`flex items-start gap-3.5 rounded-card px-4 py-3.5 ${i === 2 ? 'bg-coral-soft' : 'bg-canvas'} ${i === 2 ? 'slot-in' : 'block-in'}`}
+        style={{ ['--delay' as string]: `${300 + i * 160}ms` }}
       >
-        <span className="w-1 self-stretch rounded-full bg-coral shrink-0" />
-        <div className="flex-1 min-w-0">
-          <div className="text-[14px] text-coral-ink font-semibold">4:00 – 6:00 PM</div>
-          <div className="text-[15px] font-semibold">2 hours coding</div>
-        </div>
-        <span className="inline-flex items-center gap-1 text-[14px] font-bold bg-coral text-ink rounded-lg px-2.5 py-1.5">
-          <Play className="w-3.5 h-3.5 fill-ink" /> 25:00
+        <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${i === 2 ? 'bg-coral text-ink' : 'bg-surface text-ink'}`}>
+          <Icon className="w-5 h-5" />
         </span>
-      </div>
-    </div>
-  </div>
+        <span>
+          <span className="block text-[16px] font-bold">{title}</span>
+          <span className="block text-[14px] text-ink-soft leading-snug mt-0.5">{text}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
 );
 
 export const Welcome: React.FC<WelcomeProps> = ({ account, onSetup, onSample }) => (
@@ -102,7 +54,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ account, onSetup, onSample }) 
         </p>
 
         <div className="lg:hidden mt-6 rise" style={{ ['--i' as string]: 4 }}>
-          <Preview />
+          <HowItWorks />
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 mt-7 rise" style={{ ['--i' as string]: 5 }}>
@@ -119,7 +71,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ account, onSetup, onSample }) 
       </div>
 
       <div className="hidden lg:block rise" style={{ ['--i' as string]: 2 }}>
-        <Preview />
+        <HowItWorks />
       </div>
     </main>
 
