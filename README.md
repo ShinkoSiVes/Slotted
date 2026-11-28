@@ -6,7 +6,7 @@ barkada hangout at 7, tell Slotted and it moves your habits to the gaps that are
 
 - **Landing page:** `/`
 - **App:** `/app`
-- **Live:** coming soon (Vercel)
+- **Live:** https://slotted-two.vercel.app
 
 ## What it does
 
