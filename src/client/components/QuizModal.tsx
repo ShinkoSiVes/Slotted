@@ -41,11 +41,6 @@ const STEPS = [
   { title: 'How hard should we protect them?', subtitle: 'When the day gets tight, this decides what gives way.' },
 ];
 
-const starterHabits: Habit[] = [
-  { id: 'h-1', title: '3 chess puzzles', type: 'count', target: 3, unit: 'puzzles', preferredTime: 'morning', estimatedMinutes: 15, progress: 0, completed: false, streak: 0 },
-  { id: 'h-2', title: 'Coding practice', type: 'timer', target: 50, unit: 'mins', preferredTime: 'afternoon', estimatedMinutes: 50, progress: 0, completed: false, streak: 0 },
-  { id: 'h-3', title: 'Duolingo lesson', type: 'check', target: 1, unit: 'lesson', preferredTime: 'evening', estimatedMinutes: 15, progress: 0, completed: false, streak: 0 },
-];
 
 export const QuizModal: React.FC<QuizModalProps> = ({ fixedBlocks, extraHabit, onBack, onPlanComplete, onClose: _onClose }) => {
   const [step, setStep] = useState(0);
@@ -54,13 +49,13 @@ export const QuizModal: React.FC<QuizModalProps> = ({ fixedBlocks, extraHabit, o
   const [sleepTime, setSleepTime] = useState('23:00');
   const [energyPeak, setEnergyPeak] = useState<TimeOfDay>('morning');
   const [commitmentLevel, setCommitmentLevel] = useState(4);
+  // The list starts empty; a habit typed on the landing page is the only one added for you.
   const [habits, setHabits] = useState<Habit[]>(() =>
     extraHabit
       ? [
           { id: 'h-landing', title: extraHabit, type: 'check', target: 1, unit: 'session', preferredTime: 'evening', estimatedMinutes: 20, progress: 0, completed: false, streak: 0 },
-          ...starterHabits,
         ]
-      : starterHabits
+      : []
   );
   const [isPlanning, setIsPlanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -165,6 +160,11 @@ export const QuizModal: React.FC<QuizModalProps> = ({ fixedBlocks, extraHabit, o
 
         {step === 1 && (
           <div className="flex flex-col gap-3">
+            {habits.length === 0 && (
+              <p className="bg-surface rounded-[20px] px-4 py-5 text-[15px] text-ink-soft">
+                No habits yet. Add the first one, like a Duolingo lesson, 3 chess puzzles or 30 minutes of coding.
+              </p>
+            )}
             {habits.map((h, i) => (
               <div key={h.id} className="bg-surface rounded-[20px] p-4 rise" style={{ ['--i' as string]: i }}>
                 <div className="flex items-center gap-2">
@@ -172,6 +172,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ fixedBlocks, extraHabit, o
                     aria-label="Habit name"
                     value={h.title}
                     placeholder="Name this habit"
+                    autoFocus={!h.title}
                     onChange={(e) => updateHabit(i, { title: e.target.value })}
                     className="field font-bold bg-transparent px-1 focus:px-3"
                   />
