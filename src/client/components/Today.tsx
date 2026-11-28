@@ -11,6 +11,8 @@ interface TodayProps {
   day: DayState;
   isSample: boolean;
   account: React.ReactNode;
+  // Classes saved for the whole week, so a day without classes can say so.
+  scheduleCount?: number;
   onSomethingCameUp: () => void;
   onNewPlan: () => void;
   onReset: () => void;
@@ -138,6 +140,7 @@ export const Today: React.FC<TodayProps> = ({
   day,
   isSample,
   account,
+  scheduleCount = 0,
   onSomethingCameUp,
   onNewPlan,
   onReset,
@@ -191,6 +194,11 @@ export const Today: React.FC<TodayProps> = ({
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 lg:gap-8 items-start pb-32 lg:pb-12">
         <main>
+          {!isSample && scheduleCount > 0 && !day.fixedBlocks.some((b) => !b.id.startsWith('surprise')) && (
+            <p className="bg-surface rounded-card px-4 py-3 mb-3 text-[15px] text-ink-soft rise">
+              No classes today. Your other {scheduleCount === 1 ? 'class is' : `${scheduleCount} classes are`} saved and will show on their days.
+            </p>
+          )}
           <Timeline
             wakeTime={day.wakeTime}
             sleepTime={day.sleepTime}

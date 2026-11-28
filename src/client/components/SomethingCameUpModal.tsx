@@ -174,7 +174,8 @@ export const SomethingCameUpModal: React.FC<SomethingCameUpModalProps> = ({
       const mm = m % 60;
       return `${hh.toString().padStart(2, '0')}:${mm.toString().padStart(2, '0')}`;
     };
-    const sleepMins = toMins(sleepTime);
+    // A bedtime at or after midnight still ends today at 11:55 PM.
+    const sleepMins = toMins(sleepTime) <= toMins(wakeTime) ? 23 * 60 + 55 : toMins(sleepTime);
     const busy: Array<[number, number]> = [
       ...fixedBlocks.map((f): [number, number] => [toMins(f.start), toMins(f.end)]),
       [toMins(detectedEvent.start), toMins(detectedEvent.end)],

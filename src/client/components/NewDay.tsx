@@ -58,7 +58,7 @@ export const NewDay: React.FC<NewDayProps> = ({ setup, classesToday, overallStre
           <h2 className="text-[22px] font-extrabold tracking-[-0.02em]">A new day. Ready to slot it?</h2>
           <p className="text-[15px] text-ink-soft mt-1">
             Slotted will fit your {setup.habits.length} {setup.habits.length === 1 ? 'habit' : 'habits'} around{' '}
-            {sorted.length === 0 ? 'a day with no classes.' : `today's ${sorted.length === 1 ? 'class' : `${sorted.length} classes`}.`}
+            {sorted.length === 0 ? "a day with no classes. Your week's classes are saved and show on their days." : `today's ${sorted.length === 1 ? 'class' : `${sorted.length} classes`}.`}
           </p>
 
           {sorted.length > 0 && (

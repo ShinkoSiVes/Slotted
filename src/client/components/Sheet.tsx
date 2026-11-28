@@ -25,20 +25,24 @@ export const Sheet: React.FC<SheetProps> = ({
   children,
 }) => {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const backRef = useRef(onBack);
+  backRef.current = onBack;
 
+  // Runs once when the sheet opens. (It must not re-run on every keystroke, or focus would jump
+  // back to the title while someone is typing.)
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     headingRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onBack();
+      if (e.key === 'Escape') backRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener('keydown', onKey);
     };
-  }, [onBack]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 md:flex md:items-center md:justify-center md:p-6">

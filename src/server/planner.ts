@@ -22,6 +22,14 @@ export interface ValidationResult {
   errors: string[];
 }
 
+// Bedtime at or after midnight ("00:00", "01:00") still ends today's plan at 11:55 PM: a day's
+// timeline only runs to midnight.
+export function endOfDay(wakeTime: string, sleepTime: string): number {
+  const wake = timeToMinutes(wakeTime);
+  const sleep = timeToMinutes(sleepTime);
+  return !sleepTime || sleep <= wake ? 23 * 60 + 55 : sleep;
+}
+
 export function validatePlan(
   blocks: Array<{ habitId: string; start: string; end: string }>,
   fixedBlocks: FixedBlock[],
@@ -31,7 +39,7 @@ export function validatePlan(
 ): ValidationResult {
   const errors: string[] = [];
   const wakeMins = timeToMinutes(wakeTime);
-  const sleepMins = timeToMinutes(sleepTime);
+  const sleepMins = endOfDay(wakeTime, sleepTime);
 
   // Check wake/sleep bounds & 5-minute grid & durations
   for (const b of blocks) {
@@ -103,7 +111,7 @@ export function deterministicFallbackPlan(
   habits: Habit[]
 ): PlanResult {
   const wakeMins = roundTo5(timeToMinutes(wakeTime) || 7 * 60);
-  const sleepMins = roundTo5(timeToMinutes(sleepTime) || 23 * 60);
+  const sleepMins = roundTo5(endOfDay(wakeTime, sleepTime));
 
   // Preferred window ranges in minutes
   const windowRanges: Record<string, [number, number]> = {

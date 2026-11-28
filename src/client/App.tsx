@@ -98,6 +98,7 @@ export const App: React.FC = () => {
         day={day}
         isSample={isSampleDay}
         account={account}
+        scheduleCount={data.schedule.length}
         onSomethingCameUp={() => setShowSomethingCameUp(true)}
         onNewPlan={() => {
           setSample(null);

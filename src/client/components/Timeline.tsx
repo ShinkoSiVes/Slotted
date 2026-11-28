@@ -33,6 +33,8 @@ export const Timeline: React.FC<TimelineProps> = ({
   onUpdateProgress,
   onToggleComplete,
 }) => {
+  // Bedtime after midnight sorts last, not first.
+  const order = (i: Item) => (i.kind === 'sleep' && toMins(i.time) <= toMins(wakeTime) ? 24 * 60 + toMins(i.time) : toMins(i.time));
   const items: Item[] = [
     { kind: 'wake' as const, key: 'wake', time: wakeTime },
     ...fixedBlocks.map((block) => ({ kind: 'fixed' as const, key: `f-${block.id}`, time: block.start, block })),
@@ -44,7 +46,7 @@ export const Timeline: React.FC<TimelineProps> = ({
       habit: habits.find((h) => h.id === block.habitId),
     })),
     { kind: 'sleep' as const, key: 'sleep', time: sleepTime },
-  ].sort((a, b) => toMins(a.time) - toMins(b.time));
+  ].sort((a, b) => order(a) - order(b));
 
   // Replans move cards to new places in the list. Each card glides from where it was to
   // where it is now (FLIP), so the reshuffle is visible. Only runs when the order changes.

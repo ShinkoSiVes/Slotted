@@ -25,8 +25,60 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
   const [editing, setEditing] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // What was last sent to be read, so the same file or text is never read twice.
+  const [lastRead, setLastRead] = useState<string>('');
+  const keyOf = (f: File | null, text: string) => (f ? `file:${f.name}:${f.size}:${f.lastModified}` : `text:${text.trim()}`);
+
+  // Reads a schedule with Gemini and adds the classes it finds to the list (skipping ones already there).
+  // Returns the updated list, or null when nothing could be read.
+  const handleExtract = async (input?: { file?: File | null; text?: string }): Promise<FixedBlock[] | null> => {
+    const useFile = input && 'file' in input ? input.file ?? null : file;
+    const useText = input?.text ?? textSchedule;
+    if (!useFile && !useText.trim()) {
+      setMessage('Upload a screenshot or PDF, or type your classes first.');
+      return null;
+    }
+    setIsExtracting(true);
+    setMessage(null);
+    try {
+      let res: Response;
+      if (useFile) {
+        const formData = new FormData();
+        formData.append('scheduleImage', useFile);
+        res = await fetch('/api/schedule/extract', { method: 'POST', body: formData });
+      } else {
+        res = await fetch('/api/schedule/extract', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: useText }),
+        });
+      }
+      const data = await res.json().catch(() => ({}));
+      setLastRead(keyOf(useFile, useText));
+      if (data.fixedBlocks && data.fixedBlocks.length > 0) {
+        const same = (x: FixedBlock, y: FixedBlock) =>
+          (x.day || '').toLowerCase() === (y.day || '').toLowerCase() && x.start === y.start && x.title.toLowerCase() === y.title.toLowerCase();
+        const added = (data.fixedBlocks as FixedBlock[]).filter((n) => !blocks.some((o) => same(o, n)));
+        const next = [...blocks, ...added];
+        setBlocks(next);
+        setMessage(added.length ? `Found ${added.length} ${added.length === 1 ? 'class' : 'classes'}. Check them below.` : 'Those classes are already in your list.');
+        return next;
+      }
+      setMessage(data.error || "Couldn't read that schedule. Add your classes below instead.");
+      return null;
+    } catch (err) {
+      console.error('Extract error:', err);
+      setMessage("Can't reach the server right now. Add your classes below instead.");
+      return null;
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  // Picking a file starts reading it straight away.
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
+    e.target.value = '';
     if (!selected) return;
     if (selected.size > 4 * 1024 * 1024) {
       setMessage('That file is over 4 MB. Try a smaller screenshot or PDF.');
@@ -37,42 +89,19 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
     const reader = new FileReader();
     reader.onload = () => setFilePreview(reader.result as string);
     reader.readAsDataURL(selected);
+    void handleExtract({ file: selected });
   };
 
-  const handleExtract = async () => {
-    if (!file && !textSchedule.trim()) {
-      setMessage('Upload a screenshot or type your classes first.');
+  // Continue reads anything not yet read first, so an uploaded schedule is never left behind.
+  const handleContinue = async () => {
+    const pending = (file || textSchedule.trim()) && keyOf(file, textSchedule) !== lastRead;
+    if (pending) {
+      const found = await handleExtract();
+      if (!found && blocks.length === 0) return;
+      onContinue(found || blocks);
       return;
     }
-    setIsExtracting(true);
-    setMessage(null);
-    try {
-      let res: Response;
-      if (file) {
-        const formData = new FormData();
-        formData.append('scheduleImage', file);
-        res = await fetch('/api/schedule/extract', { method: 'POST', body: formData });
-      } else {
-        res = await fetch('/api/schedule/extract', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: textSchedule }),
-        });
-      }
-      const data = await res.json();
-      if (data.fixedBlocks && data.fixedBlocks.length > 0) {
-        // The server already sorts today first; keep its order.
-        setBlocks(data.fixedBlocks);
-        if (data.notes && /read/i.test(data.notes)) setMessage(data.notes);
-      } else {
-        setMessage(data.error || "Couldn't read that schedule. Add your classes below instead.");
-      }
-    } catch (err) {
-      console.error('Extract error:', err);
-      setMessage("Can't reach the server right now. Add your classes below instead.");
-    } finally {
-      setIsExtracting(false);
-    }
+    onContinue(blocks);
   };
 
   const updateBlock = (index: number, field: keyof FixedBlock, value: string) => {
@@ -94,8 +123,8 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
       onBack={onClose}
       progress={{ current: 1, total: 5 }}
       footer={
-        <button type="button" onClick={() => onContinue(blocks)} className="btn-primary w-full">
-          Continue
+        <button type="button" onClick={handleContinue} disabled={isExtracting} className="btn-primary w-full">
+          {isExtracting ? 'Reading your schedule…' : 'Continue'}
         </button>
       }
     >
@@ -140,7 +169,7 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
 
         <button
           type="button"
-          onClick={handleExtract}
+          onClick={() => void handleExtract()}
           disabled={isExtracting || (!file && !textSchedule.trim())}
           className="btn-quiet w-full mt-3"
         >
