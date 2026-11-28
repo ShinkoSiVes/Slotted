@@ -17,7 +17,7 @@ import {
   roundTo5,
 } from './planner.js';
 import { apiRateLimiter } from './rateLimiter.js';
-import { isImage, limitInput } from './limits.js';
+import { isImage, isPdf, limitInput } from './limits.js';
 import { FixedBlock, Habit, PlannedBlock, QuizAnswers } from '../shared/types.js';
 
 const app = express();
@@ -30,11 +30,11 @@ app.use(cors());
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: true, limit: '200kb' }));
 
-// Multer for schedule image uploads. 4 MB keeps uploads under the 4.5 MB request limit of serverless hosts.
+// Multer for schedule uploads (images or PDFs). 4 MB keeps uploads under the 4.5 MB request limit of serverless hosts.
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 4 * 1024 * 1024, files: 1 }, // 4 MB, one file
-  fileFilter: (_req, file, done) => done(null, ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'].includes(file.mimetype)),
+  fileFilter: (_req, file, done) => done(null, ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'].includes(file.mimetype)),
 });
 
 // Health check route
@@ -48,15 +48,16 @@ app.use('/api', apiRateLimiter);
 app.use('/api', limitInput);
 
 /**
- * Route: Extract schedule from image upload or plain text
+ * Route: Extract schedule from an image or PDF upload, or plain text
  */
 app.post('/api/schedule/extract', upload.single('scheduleImage'), async (req: Request, res: Response) => {
   try {
     const textSchedule = req.body.text;
     const file = req.file;
 
-    if (file && !isImage(file.buffer)) {
-      return res.status(400).json({ error: 'That file is not a PNG, JPG, WebP or HEIC image.' });
+    // The file must really be what it says: a PDF by its first bytes, or an image by its first bytes.
+    if (file && !(file.mimetype === 'application/pdf' ? isPdf(file.buffer) : isImage(file.buffer))) {
+      return res.status(400).json({ error: 'That file is not a PDF or a PNG, JPG, WebP or HEIC image.' });
     }
     if (typeof textSchedule === 'string' && textSchedule.length > 3000) {
       return res.status(400).json({ error: 'Keep a typed schedule under 3000 characters.' });
@@ -64,7 +65,7 @@ app.post('/api/schedule/extract', upload.single('scheduleImage'), async (req: Re
 
     if (!file && (!textSchedule || typeof textSchedule !== 'string' || !textSchedule.trim())) {
       return res.status(400).json({
-        error: 'Upload a schedule image or type your schedule.',
+        error: 'Upload a schedule photo or PDF, or type your schedule.',
       });
     }
 
@@ -147,7 +148,7 @@ CRITICAL RULES:
         const missing = await runExtraction([
           imagePart,
           {
-            text: `${imageText}\n\nThese blocks were already found:\n${known}\n\nReturn ONLY classes visible in the image that are NOT in that list. If none are missing, return an empty fixedBlocks array.`,
+            text: `${imageText}\n\nThese blocks were already found:\n${known}\n\nReturn ONLY classes visible in the file (image or PDF) that are NOT in that list. If none are missing, return an empty fixedBlocks array.`,
           },
         ]);
         found = mergeBlocks([firstPass, missing]);

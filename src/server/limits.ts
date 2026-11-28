@@ -52,3 +52,8 @@ export function isImage(buffer: Buffer): boolean {
   const heic = buffer.toString('ascii', 4, 8) === 'ftyp' && /^(heic|heix|hevc|heim|heis|mif1|msf1)$/.test(buffer.toString('ascii', 8, 12));
   return png || jpeg || webp || heic;
 }
+
+// A PDF starts with %PDF- (school portals often export schedules this way).
+export function isPdf(buffer: Buffer): boolean {
+  return buffer.length >= 5 && buffer.toString('ascii', 0, 5) === '%PDF-';
+}

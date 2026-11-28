@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, ImageUp, LoaderCircle, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Check, FileText, ImageUp, LoaderCircle, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { FixedBlock } from '../../shared/types.js';
 import { Sheet } from './Sheet.js';
 import { fmtRange } from '../utils/time.js';
@@ -29,7 +29,7 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
     const selected = e.target.files?.[0];
     if (!selected) return;
     if (selected.size > 4 * 1024 * 1024) {
-      setMessage('That image is over 4 MB. Try a smaller screenshot.');
+      setMessage('That file is over 4 MB. Try a smaller screenshot or PDF.');
       return;
     }
     setFile(selected);
@@ -90,7 +90,7 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
   return (
     <Sheet
       title="Add your schedule"
-      subtitle="Upload a screenshot or type your classes."
+      subtitle="Upload a screenshot or PDF, or type your classes."
       onBack={onClose}
       progress={{ current: 1, total: 5 }}
       footer={
@@ -100,21 +100,28 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
       }
     >
       <section className="bg-surface rounded-[20px] p-4 rise">
-        <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="sr-only" id="schedule-file" />
+        <input ref={fileInputRef} type="file" accept="image/*,application/pdf,.pdf" onChange={handleFileChange} className="sr-only" id="schedule-file" />
         <label
           htmlFor="schedule-file"
           className="flex flex-col items-center justify-center gap-1.5 rounded-card bg-canvas border-2 border-dashed border-block-strong px-4 py-6 text-center cursor-pointer transition-colors hover:border-ink-faint"
         >
           {filePreview ? (
             <>
-              <img src={filePreview} alt="Your schedule screenshot" className="max-h-40 rounded-lg object-contain" />
-              <span className="text-[14px] font-semibold text-ink-soft mt-1">Change image</span>
+              {file?.type === 'application/pdf' ? (
+                <span className="flex items-center gap-2 text-[15px] font-bold max-w-full">
+                  <FileText className="w-6 h-6 shrink-0" />
+                  <span className="truncate">{file.name}</span>
+                </span>
+              ) : (
+                <img src={filePreview} alt="Your schedule screenshot" className="max-h-40 rounded-lg object-contain" />
+              )}
+              <span className="text-[14px] font-semibold text-ink-soft mt-1">Change file</span>
             </>
           ) : (
             <>
               <ImageUp className="w-6 h-6" />
-              <span className="text-[15px] font-bold">Upload schedule photo or screenshot</span>
-              <span className="text-[13px] text-ink-faint">PNG, JPG, WebP or HEIC, up to 4 MB</span>
+              <span className="text-[15px] font-bold">Upload a photo, screenshot or PDF of your schedule</span>
+              <span className="text-[13px] text-ink-faint">PDF, PNG, JPG, WebP or HEIC, up to 4 MB</span>
             </>
           )}
         </label>
