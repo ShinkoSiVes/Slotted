@@ -66,7 +66,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ account, onSetup, onSample }) 
           </button>
         </div>
         <p className="flex items-center justify-center sm:justify-start gap-1.5 text-[14px] text-ink-soft mt-4">
-          <Lock className="w-4 h-4" /> Works without an account. Sign in to keep your plan on every device.
+          <Lock className="w-4 h-4" /> Works without an account. Sign in to an account to keep your plan on every device.
         </p>
       </div>
 

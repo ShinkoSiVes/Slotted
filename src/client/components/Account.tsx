@@ -75,9 +75,11 @@ export const Account: React.FC<AccountProps> = ({ user, authReady, status, onSig
           disabled={busy}
           className={`btn-secondary min-h-[44px] px-3.5 text-[14px] ${compact ? 'bg-transparent' : ''}`}
           title="Sign in with Google to keep your plan on every device"
+          aria-label="Sign in to an account"
         >
           {busy ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-          <span className={compact ? '' : 'hidden sm:inline'}>Sign in to save</span>
+          <span className="sm:hidden">Sign in</span>
+          <span className="hidden sm:inline">Sign in to an account</span>
         </button>
         {error && (
           <p role="alert" className="menu-in absolute right-0 top-12 z-40 w-64 rounded-card bg-surface shadow-pop p-3 text-[14px] text-coral-ink">

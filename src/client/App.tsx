@@ -9,12 +9,14 @@ import { Welcome } from './components/Welcome.js';
 import { Today } from './components/Today.js';
 import { NewDay } from './components/NewDay.js';
 import { Account } from './components/Account.js';
+import { NewAccountChoice } from './components/NewAccountChoice.js';
 import { ScheduleInputModal } from './components/ScheduleInputModal.js';
 import { QuizModal } from './components/QuizModal.js';
 import { SomethingCameUpModal } from './components/SomethingCameUpModal.js';
 
 export const App: React.FC = () => {
-  const { data, update, user, authReady, status, signIn, signOut, deleteEverything } = useSlotted();
+  const { data, update, user, authReady, status, signIn, signOut, deleteEverything, newAccountChoice, chooseNewAccountStart } =
+    useSlotted();
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [showSomethingCameUp, setShowSomethingCameUp] = useState(false);
@@ -134,6 +136,10 @@ export const App: React.FC = () => {
   return (
     <>
       {screen}
+
+      {newAccountChoice && (
+        <NewAccountChoice data={data} name={user?.displayName} onChoose={chooseNewAccountStart} />
+      )}
 
       {showScheduleModal && (
         <ScheduleInputModal

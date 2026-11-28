@@ -26,6 +26,9 @@ export function useSlotted() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [status, setStatus] = useState<SyncStatus>('guest');
+  // A new account while this device already has a schedule: the person chooses what the account starts with.
+  const [newAccountChoice, setNewAccountChoice] = useState(false);
+  const choosing = useRef(false);
   const dataRef = useRef(data);
   const syncedAt = useRef(0);
   const pushTimer = useRef<number | undefined>(undefined);
@@ -46,7 +49,7 @@ export function useSlotted() {
 
   // When signed in, changes go to the account a moment later (several quick taps become one write).
   useEffect(() => {
-    if (!user || data.updatedAt <= syncedAt.current) return;
+    if (!user || choosing.current || data.updatedAt <= syncedAt.current) return;
     window.clearTimeout(pushTimer.current);
     setStatus('saving');
     pushTimer.current = window.setTimeout(async () => {
@@ -79,23 +82,21 @@ export function useSlotted() {
       try {
         const snap = await getDoc(userDoc(u.uid));
         const local = dataRef.current;
-        if (snap.exists()) {
-          const cloud = normalize(snap.data().state);
-          // The newer copy wins; guest data from before signing in is kept if it is newer.
-          if (cloud.updatedAt >= local.updatedAt || !hasContent(local)) {
-            syncedAt.current = cloud.updatedAt;
-            setData(rollOver(cloud));
-          } else {
-            syncedAt.current = 0;
-            setData({ ...local, updatedAt: Date.now() });
-          }
+        const cloud = snap.exists() ? normalize(snap.data().state) : null;
+        if (cloud && hasContent(cloud)) {
+          // An account with a schedule keeps it; this device switches to the account's data.
+          syncedAt.current = cloud.updatedAt;
+          setData(rollOver(cloud));
         } else if (hasContent(local)) {
-          syncedAt.current = 0;
-          setData({ ...local, updatedAt: Date.now() });
+          // A new (or empty) account, and this device has a schedule: ask before saving anything.
+          choosing.current = true;
+          setNewAccountChoice(true);
+        } else {
+          syncedAt.current = cloud?.updatedAt || 0;
         }
         setStatus('saved');
         stopLive = onSnapshot(userDoc(u.uid), (live) => {
-          if (live.metadata.hasPendingWrites || !live.exists()) return;
+          if (choosing.current || live.metadata.hasPendingWrites || !live.exists()) return;
           const remote = normalize(live.data().state);
           if (remote.updatedAt > dataRef.current.updatedAt) {
             syncedAt.current = remote.updatedAt;
@@ -131,6 +132,15 @@ export function useSlotted() {
     };
   }, [update]);
 
+  // The answer to the new-account question: keep this device's schedule, or start the account empty.
+  const chooseNewAccountStart = useCallback((keep: boolean) => {
+    choosing.current = false;
+    setNewAccountChoice(false);
+    syncedAt.current = 0;
+    if (keep) setData((prev) => ({ ...prev, updatedAt: Date.now() }));
+    else setData({ ...emptyData(), updatedAt: Date.now() });
+  }, []);
+
   const signIn = useCallback(async () => {
     await signInWithPopup(auth, googleProvider);
   }, []);
@@ -138,6 +148,8 @@ export function useSlotted() {
   // Signing out also clears this browser, so the next person on a shared device sees nothing.
   const signOut = useCallback(async () => {
     window.clearTimeout(pushTimer.current);
+    choosing.current = false;
+    setNewAccountChoice(false);
     await fbSignOut(auth);
     clearLocal();
     syncedAt.current = 0;
@@ -163,5 +175,5 @@ export function useSlotted() {
     setData(emptyData());
   }, []);
 
-  return { data, update, user, authReady, status, signIn, signOut, deleteEverything };
+  return { data, update, user, authReady, status, signIn, signOut, deleteEverything, newAccountChoice, chooseNewAccountStart };
 }
