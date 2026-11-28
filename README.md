@@ -6,7 +6,7 @@ barkada hangout at 7, tell Slotted and it moves your habits to the gaps that are
 
 - **Landing page:** `/`
 - **App:** `/app`
-- **Live:** coming soon
+- **Live:** coming soon (Vercel)
 
 ## What it does
 
@@ -47,6 +47,12 @@ npm run dev     # landing page on http://localhost:5173, app on /app, API on :80
 ```
 
 For a production build: `npm run build`, then `npm start` (serves everything on port 8080).
+
+## Deploying
+
+On Vercel, `vercel.json` builds the two pages as static files and runs the API as one function
+(`api/index.ts`, which imports the Express app from `src/server/app.ts`). Add `GEMINI_API_KEY` in the
+project settings. The included `Dockerfile` runs the same server on any container host.
 
 Never commit `.env`; it is gitignored.
 

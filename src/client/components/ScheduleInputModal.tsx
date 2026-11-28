@@ -25,8 +25,8 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (!selected) return;
-    if (selected.size > 5 * 1024 * 1024) {
-      setMessage('That image is over 5 MB. Try a smaller screenshot.');
+    if (selected.size > 4 * 1024 * 1024) {
+      setMessage('That image is over 4 MB. Try a smaller screenshot.');
       return;
     }
     setFile(selected);
@@ -111,7 +111,7 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
             <>
               <ImageUp className="w-6 h-6" />
               <span className="text-[15px] font-bold">Upload schedule photo or screenshot</span>
-              <span className="text-[13px] text-ink-faint">PNG, JPG or WebP, up to 5 MB</span>
+              <span className="text-[13px] text-ink-faint">PNG, JPG or WebP, up to 4 MB</span>
             </>
           )}
         </label>
