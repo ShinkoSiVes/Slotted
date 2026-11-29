@@ -170,12 +170,12 @@ export const Today: React.FC<TodayProps> = ({
 
   return (
     <div className="min-h-[100dvh] max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10">
-      <header className="sticky top-0 z-20 bg-canvas flex items-center justify-between gap-3 pt-5 pb-4">
+      <header className="sticky top-0 z-20 bg-canvas flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-5 pb-4">
         <div className="flex items-center gap-3 min-w-0 rise">
           <LogoMark className="w-10 h-10 shrink-0" />
           <div className="min-w-0">
             <h1 className="text-[28px] leading-none font-extrabold tracking-[-0.03em]">Today</h1>
-            <p className="text-[14px] text-ink-soft mt-1 leading-snug">
+            <p className="hidden sm:block text-[14px] text-ink-soft mt-1 leading-snug">
               {todayLabel()} · {plannerName(day, isSample)}
             </p>
           </div>
@@ -194,6 +194,9 @@ export const Today: React.FC<TodayProps> = ({
           {account}
           <Menu onNewPlan={onNewPlan} onReset={onReset} isSample={isSample} />
         </div>
+        <p className="sm:hidden basis-full text-[14px] text-ink-soft leading-snug rise">
+          {todayLabel()} · {plannerName(day, isSample)}
+        </p>
       </header>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 lg:gap-8 items-start pb-32 lg:pb-12">
