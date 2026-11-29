@@ -1,3 +1,4 @@
+import { apiFetch } from '../utils/api.js';
 import React, { useRef, useState } from 'react';
 import { Check, FileText, ImageUp, LoaderCircle, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { FixedBlock } from '../../shared/types.js';
@@ -45,9 +46,9 @@ export const ScheduleInputModal: React.FC<ScheduleInputModalProps> = ({ initialB
       if (useFile) {
         const formData = new FormData();
         formData.append('scheduleImage', useFile);
-        res = await fetch('/api/schedule/extract', { method: 'POST', body: formData });
+        res = await apiFetch('/api/schedule/extract', { method: 'POST', body: formData });
       } else {
-        res = await fetch('/api/schedule/extract', {
+        res = await apiFetch('/api/schedule/extract', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: useText }),

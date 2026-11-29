@@ -256,8 +256,12 @@ CRITICAL RULES:
     });
   } catch (error: any) {
     console.error('Schedule extraction error:', error?.message || error);
-    return res.status(500).json({
-      error: 'Could not read the schedule. Add your classes manually.',
+    // The free Gemini quota is shared by everyone; when it is used up for the day, say so plainly.
+    const quotaUsed = /429|RESOURCE_EXHAUSTED|quota/i.test(String(error?.message || error));
+    return res.status(quotaUsed ? 503 : 500).json({
+      error: quotaUsed
+        ? "Schedule reading is resting until tomorrow: today's free limit is used up. Type your classes or add them below instead."
+        : 'Could not read the schedule. Add your classes manually.',
     });
   }
 });

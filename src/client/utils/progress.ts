@@ -1,3 +1,4 @@
+import { apiFetch } from './api.js';
 import { DayState, FixedBlock, Habit, PlannedBlock, QuizAnswers } from '../../shared/types.js';
 import { SavedData } from './storage.js';
 import { todayKey, yesterdayKey } from './day.js';
@@ -88,7 +89,7 @@ export function viewOfDay(data: SavedData): DayState | null {
 
 // Asks the server to plan a day, then turns its answer into today's plan.
 export async function planDay(quiz: QuizAnswers, classesToday: FixedBlock[]): Promise<DayState> {
-  const res = await fetch('/api/plan', {
+  const res = await apiFetch('/api/plan', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...quiz, fixedBlocks: classesToday }),
@@ -151,7 +152,7 @@ export async function slotOneHabit(setup: QuizAnswers, day: DayState, habit: Hab
     ...day.fixedBlocks,
     ...day.plan.map((p) => ({ id: `busy-${p.habitId}`, day: 'Today', start: p.start, end: p.end, title: p.title })),
   ];
-  const res = await fetch('/api/plan', {
+  const res = await apiFetch('/api/plan', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -222,5 +223,6 @@ export function removeHabitFromData(data: SavedData, habitId: string): SavedData
     setup: { ...data.setup, habits: data.setup.habits.filter((h) => h.id !== habitId) },
     day: data.day ? { ...data.day, plan: data.day.plan.filter((p) => p.habitId !== habitId) } : data.day,
     habitDays,
+    removed: [...(data.removed || []), habitId].slice(-200),
   };
 }

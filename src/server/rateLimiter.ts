@@ -1,14 +1,31 @@
 import rateLimit from 'express-rate-limit';
+import { Request } from 'express';
 
-/**
- * Protects the public deployment from spam and runaway Gemini usage
- */
-export const apiRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 60, // Limit each IP to 60 requests per windowMs
+const WINDOW = 15 * 60 * 1000; // 15 minutes
+const message = { error: 'Too many requests. Please wait a few minutes and try again.' };
+
+// Each browser sends a random id it keeps (X-Client-Id). A whole campus can share one internet address,
+// so people are limited one by one; a looser per-address limit still stops anyone who invents new ids.
+const clientId = (req: Request) => {
+  const id = String(req.headers['x-client-id'] || '');
+  return /^[a-z0-9-]{16,64}$/i.test(id) ? `client:${id}` : `ip:${req.ip}`;
+};
+
+export const perPersonLimiter = rateLimit({
+  windowMs: WINDOW,
+  max: 40,
+  keyGenerator: clientId,
   standardHeaders: true,
   legacyHeaders: false,
-  message: {
-    error: 'Too many requests. Please wait a few minutes and try again.',
-  },
+  message,
 });
+
+export const perAddressLimiter = rateLimit({
+  windowMs: WINDOW,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message,
+});
+
+export const apiRateLimiter = [perAddressLimiter, perPersonLimiter];

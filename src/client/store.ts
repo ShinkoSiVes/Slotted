@@ -7,10 +7,11 @@ import {
   signInWithPopup,
   signOut as fbSignOut,
 } from 'firebase/auth';
-import { deleteDoc, doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { auth, db, googleProvider } from './firebase.js';
 import { SavedData, clearLocal, emptyData, loadLocal, normalize, rollOver, saveLocal } from './utils/storage.js';
 import { todayKey } from './utils/day.js';
+import { mergeData } from './utils/merge.js';
 
 export type SyncStatus = 'guest' | 'loading' | 'saving' | 'saved' | 'offline';
 
@@ -55,8 +56,23 @@ export function useSlotted() {
     pushTimer.current = window.setTimeout(async () => {
       const snapshot = dataRef.current;
       try {
-        await setDoc(userDoc(user.uid), { state: plain(snapshot), updatedAt: snapshot.updatedAt });
-        syncedAt.current = Math.max(syncedAt.current, snapshot.updatedAt);
+        // Read and write in one step: if another device saved since we last synced, the two copies are
+        // combined first, so neither device's changes are lost.
+        const saved = await runTransaction(db, async (tx) => {
+          const ref = userDoc(user.uid);
+          const current = await tx.get(ref);
+          let next = snapshot;
+          if (current.exists()) {
+            const cloud = normalize(current.data().state);
+            if (cloud.updatedAt > syncedAt.current && hasContent(cloud)) next = mergeData(snapshot, cloud);
+          }
+          next = { ...next, updatedAt: Math.max(next.updatedAt, Date.now()) };
+          tx.set(ref, { state: plain(next), updatedAt: next.updatedAt });
+          return next;
+        });
+        syncedAt.current = saved.updatedAt;
+        // Keep anything changed on this device while saving; otherwise show the combined copy.
+        setData((prev) => (prev.updatedAt > snapshot.updatedAt ? { ...mergeData(prev, saved), updatedAt: Date.now() } : rollOver(saved)));
         setStatus('saved');
       } catch (err) {
         console.error('Could not save to your account:', err);
@@ -98,7 +114,12 @@ export function useSlotted() {
         stopLive = onSnapshot(userDoc(u.uid), (live) => {
           if (choosing.current || live.metadata.hasPendingWrites || !live.exists()) return;
           const remote = normalize(live.data().state);
-          if (remote.updatedAt > dataRef.current.updatedAt) {
+          const local = dataRef.current;
+          if (remote.updatedAt <= local.updatedAt) return;
+          if (local.updatedAt > syncedAt.current) {
+            // This device has changes not saved yet: combine, then save the combined copy.
+            setData({ ...mergeData(local, remote), updatedAt: Date.now() });
+          } else {
             syncedAt.current = remote.updatedAt;
             setData(rollOver(remote));
           }

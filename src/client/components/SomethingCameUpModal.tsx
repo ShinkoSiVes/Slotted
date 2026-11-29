@@ -1,3 +1,4 @@
+import { apiFetch } from '../utils/api.js';
 import React, { useState } from 'react';
 import { ArrowRight, LoaderCircle, Minimize2, SkipForward, Trash2, Zap } from 'lucide-react';
 import { Sheet } from './Sheet.js';
@@ -70,7 +71,7 @@ export const SomethingCameUpModal: React.FC<SomethingCameUpModalProps> = ({
     setErrorMsg(null);
 
     try {
-      const res = await fetch('/api/replan', {
+      const res = await apiFetch('/api/replan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

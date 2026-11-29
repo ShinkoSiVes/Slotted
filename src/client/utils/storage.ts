@@ -19,6 +19,8 @@ export interface SavedData {
     undo: { overall: number; lastPerfectDay: string | null } | null;
   };
   habitDays: Record<string, { lastDone: string | null; undo: { streak: number; lastDone: string | null } | null }>;
+  // Ids of habits that were removed, so another device's older copy cannot bring them back.
+  removed: string[];
   updatedAt: number;
 }
 
@@ -39,6 +41,7 @@ export function emptyData(): SavedData {
     day: null,
     streak: { overall: 0, lastPerfectDay: null, undo: null },
     habitDays: {},
+    removed: [],
     updatedAt: 0,
   };
 }
