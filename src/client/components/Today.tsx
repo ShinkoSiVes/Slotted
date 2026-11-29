@@ -183,12 +183,12 @@ export const Today: React.FC<TodayProps> = ({
         <div className="flex items-center gap-2 shrink-0 rise" style={{ ['--i' as string]: 1 }}>
           {(day.overallStreak > 0 || isSample) && (
             <span
-              className="inline-flex items-center gap-1.5 bg-surface rounded-xl px-3 h-11 text-[14px] font-bold"
+              className="inline-flex items-center gap-1 bg-surface rounded-xl px-3 h-11 text-[14px] font-bold"
               title={isSample ? 'Sample streak' : 'Days in a row you met your habits'}
             >
               <Flame className="w-4 h-4 text-coral" />
-              <span className="tabular-nums">{day.overallStreak}-day</span>
-              <span className="hidden sm:inline">streak</span>
+              <span className="tabular-nums">{day.overallStreak}</span>
+              <span className="hidden sm:inline">-day streak</span>
             </span>
           )}
           {account}

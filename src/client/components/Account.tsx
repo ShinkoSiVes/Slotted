@@ -73,12 +73,11 @@ export const Account: React.FC<AccountProps> = ({ user, authReady, status, onSig
           type="button"
           onClick={() => run(onSignIn)}
           disabled={busy}
-          className={`btn-secondary min-h-[44px] px-3.5 text-[14px] ${compact ? 'bg-transparent' : ''}`}
+          className={`btn-secondary min-h-[44px] min-w-[44px] px-0 sm:px-3.5 text-[14px] ${compact ? 'bg-transparent' : ''}`}
           title="Sign in with Google to keep your plan on every device"
           aria-label="Sign in to an account"
         >
           {busy ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-          <span className="sm:hidden">Sign in</span>
           <span className="hidden sm:inline">Sign in to an account</span>
         </button>
         {error && (
